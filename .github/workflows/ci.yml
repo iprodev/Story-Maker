@@ -1,0 +1,68 @@
+name: test and publish
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci
+      - run: pip install playwright==1.63.0
+      - run: python3 build.py
+
+      # the version before this change, built the same way, so the stills can be compared pixel for pixel
+      - name: Build the version before
+        id: base
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then echo "none=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git fetch --depth=1 origin "$BASE" || { echo "none=1" >> "$GITHUB_OUTPUT"; exit 0; }
+          git worktree add /tmp/base "$BASE"
+          if [ ! -f /tmp/base/build.py ]; then echo "none=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          cp -r node_modules /tmp/base/node_modules
+          (cd /tmp/base && python3 build.py --out /tmp/base-site)
+
+      - name: Designs and videos
+        env:
+          # a change to the designs made on purpose: label the pull request "design-change", or put [design] in the commit message
+          ALLOW_DESIGN_CHANGE: ${{ (contains(github.event.pull_request.labels.*.name, 'design-change') || contains(github.event.head_commit.message, '[design]')) && '1' || '0' }}
+        run: |
+          if [ "${{ steps.base.outputs.none }}" = "1" ]; then python3 tests/stills.py site; else python3 tests/stills.py site /tmp/base-site; fi
+
+      - name: The app as a person uses it
+        run: python3 tests/flows.py site
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: python3 build.py
+      - name: Publish to Cloudflare Pages (storysaz)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::The CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are not set, so nothing was published."; exit 0; fi
+          npx --yes wrangler@4 pages deploy site --project-name storysaz --branch main --commit-dirty=true

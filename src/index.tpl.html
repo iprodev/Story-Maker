@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>استوری‌ساز محصول</title>
+<!--
+  استوری‌ساز محصول — © 2026 Hemin Chawroka Yekshava. All rights reserved.
+  Fonts (SIL Open Font License 1.1): Vazirmatn © Saber Rastikerdar; Lalezar © Borna Izadpanah;
+  Markazi Text © Borna Izadpanah, Florian Runge.
+-->
+<!--@HEAD@-->
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#1b140d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 15.5l2-2.5 1.6 1.8 1.4-1.6 1.5 2.3"/><circle cx="10" cy="8.5" r="1.3"/></svg></div>
+    <div class="ttl"><b id="ttl">استوری‌ساز</b><small id="sub">طرح‌های حرفه‌ای از یک عکس</small></div>
+    <button class="chipbtn" id="selBtn" hidden>انتخاب</button>
+  </header>
+  <div id="ncBanner" class="ncbanner"></div>
+
+  <main>
+    <section class="scr on" id="s-designs">
+      <div class="hero" id="hero">
+        <div class="stack"><i></i><i></i><i></i></div>
+        <h1>یک عکس، کلی طرح آماده</h1>
+        <p>عکس محصول را انتخاب کنید؛ پس‌زمینه با هوش مصنوعی حذف می‌شود<br>و طرح‌های آماده برای استوری، پست و ویدیو ساخته می‌شود.</p>
+        <button class="bigbtn" data-pick><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l4-4a2 2 0 012.8 0L16 17"/><path d="M14 15l1.2-1.2a2 2 0 012.8 0L20 16"/><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>انتخاب عکس محصول</button>
+        <div class="feat"><span>بدون اینترنت</span><span>بدون آپلود</span><span>کیفیت 1080×1920</span></div>
+      </div>
+      <div id="gallery" hidden>
+        <div class="fmtseg" id="fmtSeg"></div>
+        <div class="chips" id="chips"></div>
+        <div class="swrow" id="swatches"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="scr" id="s-text">
+      <div class="h2">محصول</div>
+      <div class="group">
+        <div class="cell"><label for="title">نام محصول</label><input id="title" maxlength="60" placeholder="مثلاً: عطر زنانه رز" enterkeyhint="next"></div>
+        <div class="cell"><label for="tagline">توضیح کوتاه</label><input id="tagline" maxlength="90" placeholder="مثلاً: ماندگاری بالا، رایحهٔ گرم" enterkeyhint="next"></div>
+      </div>
+      <div class="h2">قیمت</div>
+      <div class="group">
+        <div class="row2"><div class="cell"><label for="price">قیمت</label><input id="price" inputmode="numeric" placeholder="۱٬۲۵۰٬۰۰۰"></div>
+          <div class="cell"><label for="currency">واحد</label><select id="currency"><option>تومان</option><option>ریال</option><option>دلار</option><option>یورو</option><option>درهم</option><option>لیر</option><option value="">بدون واحد</option></select></div></div>
+        <div class="row2"><div class="cell"><label for="oldPrice">قبل از تخفیف</label><input id="oldPrice" inputmode="numeric" placeholder="اختیاری"></div>
+          <div class="cell"><label for="label">برچسب</label><input id="label" maxlength="18" placeholder="جدید، پرفروش…"></div></div>
+      </div>
+      <div class="h2">دکمه</div>
+      <div class="group"><div class="cell"><label for="cta">متن دکمه</label><input id="cta" maxlength="30" placeholder="مثلاً: سفارش در دایرکت" enterkeyhint="done"></div></div>
+      <p class="note">با نوشتن «قبل از تخفیف»، درصد تخفیف خودکار حساب می‌شود. هر فیلد را خالی بگذارید از طرح‌ها حذف می‌شود.</p>
+    </section>
+
+    <section class="scr" id="s-brand">
+      <div class="h2">فروشگاه</div>
+      <div class="group">
+        <div class="cell"><label for="brand">نام فروشگاه</label><input id="brand" maxlength="30" placeholder="اختیاری"></div>
+        <div class="cell"><label for="contact">آیدی پیج یا شماره</label><input id="contact" maxlength="32" dir="ltr" placeholder="@yourshop"></div>
+        <div class="cell"><label for="qr">کد QR <small>اختیاری</small></label><input id="qr" maxlength="200" dir="ltr" placeholder="site.com، شماره یا ‎@page" enterkeyhint="done"></div>
+        <div class="cell logo-cell"><div class="logo-prev" id="logoPrev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6f6c79" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12h8M12 8v8"/></svg></div>
+          <div class="sp">لوگو<small>پس‌زمینهٔ ساده خودکار حذف می‌شود</small></div>
+          <button class="mini" id="logoDel" hidden>حذف</button><button class="mini" id="logoAdd">انتخاب</button></div>
+      </div>
+      <p class="note">این اطلاعات فقط روی همین گوشی ذخیره می‌شود و دفعهٔ بعد آماده است.</p>
+      <div id="pushBox" hidden>
+        <div class="h2">اعلان‌ها</div>
+        <div class="group"><label class="cell togrow"><span class="sp">اعلان طرح‌ها و امکانات تازه<small id="pushSub">وقتی طرح یا امکان تازه‌ای اضافه شد خبرتان می‌کنیم</small></span><span class="switch"><input type="checkbox" id="pushSw"><i></i></span></label></div>
+      </div>
+      <div id="appBox" hidden>
+        <div class="h2">استوری‌ساز</div>
+        <div class="group">
+          <div class="cell togrow"><span class="sp">راهنمای استوری‌ساز<small>معرفی کوتاه و نکته‌های صفحهٔ اصلی</small></span><button class="mini" id="guideBtn">نمایش</button></div>
+          <div class="cell togrow"><span class="sp">معرفی و نمونه‌ها<small>صفحه‌ای برای فرستادن به دیگران</small></span><a class="mini" href="/intro/">باز کردن</a></div>
+          <div class="cell togrow" id="instRow" hidden><span class="sp">نصب روی گوشی<small>مثل اپ و بدون اینترنت</small></span><button class="mini" id="instBtn">راهنما</button></div>
+          <div class="cell togrow"><span class="sp" id="verTxt">نسخه</span><button class="mini" id="updBtn" hidden>بررسی به‌روزرسانی</button></div>
+        </div>
+        <p class="note upmsg" id="updMsg" hidden></p>
+      </div>
+      <div class="about">استوری‌ساز محصول<br>© ۲۰۲۶ Hemin Chawroka Yekshava — همهٔ حقوق محفوظ است</div>
+    </section>
+
+    <section class="scr" id="s-photo">
+      <div class="h2">عکس محصول</div>
+      <div class="prodbox" id="prodBox"><span style="color:var(--muted);font-size:14px">هنوز عکسی انتخاب نشده</span></div>
+      <div class="status" id="bgStatus"></div>
+      <div class="btnrow"><button class="btn gold" data-pick><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 0115.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 01-15.5 6.2L3 16M3 21v-5h5"/></svg>عکس دیگر</button></div>
+      <div class="btnrow"><button class="btn" id="brushBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2.5 0 4-1.2 4-3.5a2.5 2.5 0 015 0"/><path d="M11.5 14.5L20 6a2.1 2.1 0 00-3-3l-8.5 8.5"/></svg>اصلاح دستی لبه‌ها</button></div>
+      <div class="h2">پس‌زمینهٔ عکس</div>
+      <div class="group">
+        <div class="seg" id="bgSeg"></div>
+        <div class="range" id="tolRow" style="display:none"><span>شدت حذف</span><input type="range" id="tol" min="14" max="95" value="44"><span id="tolV">۴۴</span></div>
+      </div>
+      <p class="note" id="aiNote"></p>
+      <div class="h2">کیفیت عکس</div>
+      <div class="group"><label class="cell togrow"><span class="sp">بهبود خودکار عکس<small>نور، تعادل رنگ، شادابی و وضوح</small></span><span class="switch"><input type="checkbox" id="enh" checked><i></i></span></label></div>
+    </section>
+  </main>
+
+  <div class="selbar" id="selbar"><button class="btn" id="selAll">همه</button><button class="btn gold" id="selSave">ذخیره</button></div>
+
+  <nav class="tabs">
+    <button class="tab on" data-t="designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="10" rx="2"/><rect x="13.5" y="3.5" width="7" height="6" rx="2"/><rect x="13.5" y="12.5" width="7" height="8" rx="2"/><rect x="3.5" y="16.5" width="7" height="4" rx="1.6"/></svg>طرح‌ها</button>
+    <button class="tab" data-t="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg>متن</button>
+    <button class="fab" data-pick aria-label="انتخاب عکس"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.6l1.2-2h5.4l1.2 2h1.6A2.5 2.5 0 0120 8.5v8A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button>
+    <button class="tab" data-t="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 011-1h7.7l8.3 8.3a1.5 1.5 0 010 2.1l-6.6 6.6a1.5 1.5 0 01-2.1 0z"/><circle cx="8" cy="8" r="1.5"/></svg>برند</button>
+    <button class="tab" data-t="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M4 16l4-4a2 2 0 012.8 0L16 17M14 15l1.2-1.2a2 2 0 012.8 0L20 16"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>عکس</button>
+  </nav>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="logoFile" accept="image/*" hidden>
+
+<div class="viewer" id="viewer">
+  <div class="vtop"><button class="ib" id="vClose" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="t"><span id="vTitle"></span><small id="vCount"></small></div>
+    <button class="ib" id="vSafe" aria-label="راهنمای ناحیهٔ امن اینستاگرام" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 6.5h12M6 17.5h12" stroke-dasharray="2 2"/></svg></button>
+    <button class="ib" id="vVar" aria-label="تنوع رنگ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button></div>
+  <div class="stage" id="stage"><img id="vImg" alt=""><div class="safe" id="safe" hidden><div class="sz top"><span>زیر نام صفحه در استوری</span></div><div class="sz reel"><span>زیر توضیح ریلز</span></div><div class="sz bot"><span>زیر کادر پیام در استوری</span></div></div><canvas id="edCv"></canvas><div class="spin" id="vSpin"></div></div>
+  <div class="vhint">برای طرح بعدی بکشید · برای ذخیره در گالری انگشت را روی تصویر نگه دارید</div>
+  <div class="vbot">
+    <button class="tool" id="vEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>ویرایش</button>
+    <button class="tool" id="vVideo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>ویدیو</button>
+    <button class="tool" id="vSeries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="6" height="16" rx="1.6"/><rect x="10" y="4" width="5" height="16" rx="1.6" opacity=".7"/><rect x="16" y="4" width="5" height="16" rx="1.6" opacity=".45"/></svg>سری ۳تایی</button>
+    <button class="btn gold" id="vSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>ذخیره</button></div>
+  <div class="editor" id="editor">
+    <div class="edhint">محصول را با انگشت جابه‌جا کنید · با دو انگشت بزرگ و کوچک کنید</div>
+    <div class="range"><span id="edSl">اندازهٔ محصول</span><input type="range" id="edS" min="40" max="180" value="100"></div>
+    <div class="range"><span>اندازهٔ متن</span><input type="range" id="edT" min="70" max="130" value="100"></div>
+    <div class="chips" id="edChips"></div>
+    <div class="edqr" id="edQrRow" hidden><span>جای کد QR</span><div class="chips" id="edQr"></div></div>
+    <div class="btnrow"><button class="btn" id="edReset">بازنشانی</button><button class="btn gold" id="edDone" style="flex:2">تمام</button></div>
+  </div>
+</div>
+
+<div class="maskEd" id="maskEd">
+  <div class="vtop"><button class="ib" id="mCancel" aria-label="لغو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="t">اصلاح لبه‌ها<small>با دو انگشت بزرگ‌نمایی و جابه‌جا کنید</small></div><button class="chipbtn on" id="mDone">انجام شد</button></div>
+  <div class="mstage" id="mStage"><div class="mwrap" id="mWrap"><canvas id="mCv"></canvas></div></div>
+  <div class="mbar">
+    <div class="seg" id="mTool"><button data-t="erase" class="on">پاک‌کن</button><button data-t="restore">بازگردانی</button></div>
+    <div class="range"><span>اندازهٔ قلم</span><input type="range" id="mSize" min="6" max="90" value="30"><button class="mini" id="mFit">کل تصویر</button><button class="mini" id="mUndo">برگشت</button></div>
+  </div>
+</div>
+<div class="sheet" id="sheet"><div class="card"><h3 id="shT"></h3><p id="shP"></p><div class="btnrow" style="margin:0"><button class="btn" id="shNo">بعداً</button><button class="btn gold" id="shGo" style="flex:2">ذخیره در گالری</button></div></div></div>
+<div class="sheet" id="vidSheet"><div class="card"><h3>ساخت ویدیو</h3>
+  <div class="vlab">مدت</div><div class="seg vseg" id="vDur"></div>
+  <div class="vlab">موسیقی <small id="vMusNote">برای شنیدن هر موسیقی، رویش بزنید</small></div><div class="chips vchips" id="vMus"></div>
+  <div class="btnrow" style="margin:0"><button class="btn" id="vNo">انصراف</button><button class="btn gold" id="vGo" style="flex:2">ساخت ویدیو</button></div></div></div>
+<div class="busy" id="busy"><div><span class="spin"></span><span id="busyT">در حال آماده‌سازی…</span></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/*@JS@*/
+</script>
+<!--@TAIL@-->
+</body>
+</html>

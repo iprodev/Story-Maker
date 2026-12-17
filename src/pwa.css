@@ -1,0 +1,40 @@
+/* site only: install sheet, welcome, tour, update bar */
+.pwasheet{position:fixed;inset:0;z-index:42;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.pwasheet.show{opacity:1;pointer-events:auto}
+.pwasheet .card{width:100%;max-width:560px;background:var(--panel);border-radius:24px 24px 0 0;padding:22px 18px calc(18px + var(--sb));transform:translateY(100%);transition:transform .25s ease}
+.pwasheet.show .card{transform:none}
+.pwasheet h3{font-size:17px;margin-bottom:6px}
+.pwasheet .why{color:var(--muted);font-size:13.5px;line-height:1.9;margin-bottom:12px}
+.pwasheet .steps{margin:0 0 6px;padding:0;list-style:none;counter-reset:s}
+.pwasheet .steps li{counter-increment:s;position:relative;padding:9px 40px 9px 0;font-size:14px;line-height:1.9;border-top:1px solid var(--line)}
+.pwasheet .steps li::before{content:counter(s,persian);position:absolute;right:0;top:9px;width:27px;height:27px;border-radius:50%;background:rgba(216,180,138,.16);color:var(--acc2);display:grid;place-items:center;font-weight:900;font-size:13px}
+.pwasheet .steps b{color:var(--text)}
+.pwasheet .ico{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;background:rgba(255,255,255,.1);vertical-align:middle;margin:0 2px}
+
+.welcome{position:fixed;inset:0;z-index:55;background:radial-gradient(600px 380px at 85% -5%,rgba(216,180,138,.16),transparent 60%),var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:calc(var(--st) + 56px) 22px calc(var(--sb) + 22px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.welcome.show{opacity:1;pointer-events:auto}
+.welcome .skip{position:absolute;top:calc(var(--st) + 12px);left:14px;height:36px;padding:0 14px;border-radius:12px;color:var(--muted);font-size:14px;font-weight:700}
+.welcome .pic{width:100%;max-width:420px;aspect-ratio:720/560;border-radius:22px;overflow:hidden;background:#111117}
+.welcome .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.welcome h2{font-size:22px;font-weight:900;margin-top:6px}
+.welcome p{color:var(--muted);font-size:14.5px;line-height:2;max-width:380px;min-height:5.8em}
+.welcome .dots{display:flex;gap:7px}.welcome .dots i{width:7px;height:7px;border-radius:9px;background:#3a3a46;transition:.2s}.welcome .dots i.on{width:22px;background:var(--acc2)}
+.welcome .next{width:100%;max-width:420px;flex:none;height:52px;margin-top:4px}
+
+.tour{position:fixed;inset:0;z-index:52;display:none}
+.tour.show{display:block}
+.tour .ring{position:fixed;border-radius:18px;box-shadow:0 0 0 2px var(--acc2),0 0 0 200vmax rgba(5,5,8,.68);transition:all .25s ease;pointer-events:none}
+.tour .tnote{position:fixed;background:var(--panel);border:1px solid rgba(216,180,138,.35);border-radius:18px;padding:14px 14px 12px;box-shadow:0 18px 40px rgba(0,0,0,.5);transition:top .25s,left .25s}
+.tour .tnote p{font-size:14.5px;line-height:1.9;margin-bottom:10px}
+.tour .row{display:flex;align-items:center;gap:8px}.tour .cnt{flex:1;color:var(--muted);font-size:12px}
+.tour .lnk{color:var(--muted);font-size:13px;font-weight:700;padding:0 8px;height:38px}
+.tour .btn{flex:none;height:38px;padding:0 18px;font-size:14px}
+
+.ubar{position:absolute;inset-inline:12px;bottom:calc(var(--tab) + var(--sb) + 10px);z-index:25;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;
+  background:rgba(30,30,38,.96);border:1px solid rgba(216,180,138,.35);box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:13.5px;font-weight:700;
+  transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
+.ubar.show{transform:none;opacity:1;pointer-events:auto}
+.ubar span{flex:1;line-height:1.7}.ubar small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.ubar .btn{flex:none;height:40px;padding:0 14px;font-size:13.5px}.ubar .x{width:30px;height:30px;color:var(--muted);font-size:20px}
+.upmsg.good{color:#7fd6a4}.upmsg.bad{color:#f0a08a}

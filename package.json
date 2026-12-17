@@ -1,0 +1,16 @@
+{
+  "name": "storysaz",
+  "private": true,
+  "description": "استوری‌ساز — طرح‌های حرفه‌ای استوری، پست و ویدیو از یک عکس محصول",
+  "author": "Hemin Chawroka Yekshava",
+  "scripts": {
+    "build": "python3 build.py"
+  },
+  "devDependencies": {
+    "@fontsource/lalezar": "5.3.1",
+    "@fontsource/markazi-text": "5.3.1",
+    "onnxruntime-web": "1.31.1",
+    "qrcode-generator": "2.0.4",
+    "vazirmatn": "33.0.3"
+  }
+}
