@@ -10,7 +10,8 @@
 | [DIS / IS-Net](https://github.com/xuebinqin/DIS) (isnet-general-use) — Xuebin Qin et al., ONNX export from [rembg](https://github.com/danielgatis/rembg) (MIT) | precise background removal (`static/ai/isnet-w8-*.bin`: weights stored as 8-bit, split in two) | Apache 2.0 |
 | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) — Vanilagy | writes the MP4 videos | MIT |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) — Kazuhiko Arase | QR codes on the designs. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED | MIT |
+| [FluidR3 GM](https://member.keymusician.com/Member/FluidR3_GM/index.html) sound font — Frank Wen | the instruments the music pieces were played with (`tools/music`, rendered with [FluidSynth](https://www.fluidsynth.org/), LGPL 2.1, not shipped) | MIT |
 | Coffee photograph — Rachel Michetti, courtesy of Pikolo Espresso Bar, from [scikit-image](https://scikit-image.org/) | sample photo in the tests and on the intro page | CC0 |
 
-The music in the videos is made by the app's own code (`src/music.js`) when a video is made; it uses no recordings.
+The music pieces (`static/music/`) are this project's own: the notes are written in `tools/music/tracks.py` and played with the FluidR3 GM sound font. When a piece cannot be fetched, the app makes music with its own code (`src/music.js`).
 The other sample photos (perfume, cream jar, bottle, logo) were drawn in code for this project.

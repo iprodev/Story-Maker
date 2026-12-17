@@ -1,13 +1,30 @@
 /* ============ music for videos ============
-   Made on the device from code at the moment a video is made: our own, free to use anywhere, nothing to download.
-   makeMusic(mood, seconds) → {sr, L, R}: stereo samples, levelled, with a short fade in and a fade out at the end. */
-const MOODS=[['auto','مناسب طرح'],['calm','آرام'],['luxe','لوکس'],['happy','شاد'],['energy','پرانرژی'],['persian','شرقی'],['none','بدون موسیقی']];
+   Recorded pieces (tools/music: written in code and played with the FluidR3 GM sound font, MIT), one file
+   for each video length, so every piece ends on its own last chord. They come from the site the first time
+   and are kept for offline use. Where a file cannot be had (offline, or the single-file version), the music
+   is made on the device instead: makeMusic(mood, seconds) → {sr, L, R}. */
+const MOODS=[['auto','مناسب طرح'],['calm','آرام'],['luxe','لوکس'],['happy','شاد'],['energy','پرانرژی'],['persian','ایرانی'],['bandari','بندری'],
+  ['nowruz','نوروز'],['yalda','یلدا'],['ramadan','رمضان'],['love','عاشقانه'],['sale','حراج'],['cafe','کافه'],['cinema','سینمایی'],['retro','رترو'],['none','بدون موسیقی']];
 // the mood that suits each design, for «مناسب طرح»
-const MOOD_OF={luxe:'luxe',aurora:'calm',editorial:'luxe',pop:'happy',bento:'happy',neon:'energy',persian:'persian',sale:'energy',halo:'calm',polaroid:'calm',
-  swiss:'luxe',holo:'happy',spot:'luxe',card:'happy',diag:'energy',organic:'calm',tech:'energy',paper:'calm',classic:'luxe',ticker:'energy',
-  yalda:'persian',nowruz:'persian',ramadan:'persian',gift:'happy',blackfriday:'energy',menu:'calm',beauty:'calm',fashion:'luxe',gadget:'energy',jewel:'luxe',
-  retro:'happy',brutal:'energy',podium:'calm',hand:'happy',riso:'happy',typo:'energy',chrome:'energy',cinema:'luxe',today:'energy',coupon:'happy'};
-
+const MOOD_OF={luxe:'luxe',aurora:'calm',editorial:'luxe',pop:'happy',bento:'happy',neon:'energy',persian:'persian',sale:'sale',halo:'calm',polaroid:'calm',
+  swiss:'luxe',holo:'happy',spot:'luxe',card:'happy',diag:'energy',organic:'calm',tech:'energy',paper:'cafe',classic:'luxe',ticker:'sale',
+  yalda:'yalda',nowruz:'nowruz',ramadan:'ramadan',gift:'love',blackfriday:'sale',menu:'cafe',beauty:'calm',fashion:'luxe',gadget:'energy',jewel:'luxe',
+  retro:'retro',brutal:'energy',podium:'calm',hand:'happy',riso:'happy',typo:'energy',chrome:'energy',cinema:'cinema',today:'sale',coupon:'happy'};
+// the music made on the device stands in for a piece that cannot be had
+const SYNTH_OF={calm:'calm',luxe:'luxe',happy:'happy',energy:'energy',persian:'persian',bandari:'persian',nowruz:'persian',yalda:'persian',ramadan:'calm',
+  love:'happy',sale:'energy',cafe:'calm',cinema:'luxe',retro:'happy'};
+const MUSIC_DIR='music/v1/';
+const musicUrl=(mood,dur)=>`${MUSIC_DIR}${mood}-${dur}.mp3`;
+const musicFiles=()=>location.protocol.startsWith('http');   // the single-file version has none
+// the piece's file as bytes (kept by the offline cache after the first time)
+async function musicBytes(mood,dur){if(!musicFiles()||!SYNTH_OF[mood])throw new Error('no file');const r=await fetch(musicUrl(mood,dur));if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();}
+function decodeAudio(buf){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const ac=new AC(2,44100,44100);
+  return new Promise((ok,no)=>{const p=ac.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no);});}
+// the music for a video: the piece's file, or else music made here
+async function loadMusic(mood,dur){
+  try{const ab=await decodeAudio(await musicBytes(mood,dur)),sr=ab.sampleRate,n=Math.round(dur*sr),L=new Float32Array(n),R=new Float32Array(n),
+      a=ab.getChannelData(0),b=ab.numberOfChannels>1?ab.getChannelData(1):a;L.set(a.subarray(0,n));R.set(b.subarray(0,n));return{sr,L,R,file:true};}
+  catch(e){return makeMusic(SYNTH_OF[mood]||'calm',dur);}}
 function makeMusic(mood,dur,sr=44100){
   const N=Math.ceil(dur*sr),L=new Float32Array(N),R=new Float32Array(N),WL=new Float32Array(N),WR=new Float32Array(N);  // dry and reverb send
   let seed=1234567;const rnd=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;};

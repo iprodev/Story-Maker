@@ -48,8 +48,16 @@ async def main(site):
             await pg.evaluate("()=>{window.__got=null;deliverFiles=async fs=>{window.__got=[fs[0].name,fs[0].size,fs[0].type];};openViewer(0);}")
             await pg.wait_for_timeout(800); await pg.click("#vVideo"); await pg.wait_for_selector("#vidSheet.show")
             await pg.evaluate("()=>{[...document.querySelectorAll('#vDur button')].find(b=>b.textContent.startsWith('۶')).click();}")
-            await pg.evaluate("()=>{[...document.querySelectorAll('#vMus .chip')].find(b=>b.textContent==='شاد').click();}"); await pg.wait_for_timeout(700)
-            check(await pg.evaluate("()=>!!preview&&!PA.paused&&PA.currentTime>0"), "music preview plays")
+            await pg.evaluate("()=>{[...document.querySelectorAll('#vMus .chip')].find(b=>b.textContent==='شاد').click();}")
+            ok = True
+            try: await pg.wait_for_function("()=>!!preview&&preview.url!==SILENT&&!PA.paused&&PA.currentTime>.2", timeout=10000)
+            except Exception: ok = False
+            check(ok and await pg.evaluate("()=>preview.url.startsWith('blob:')&&!preview.own"), "music preview plays the recorded piece")
+            # the pieces: every one at every length, and music made here when a file cannot be had
+            r = await pg.evaluate("""async()=>{const out=[];for(const[m]of MOODS){if(m==='auto'||m==='none')continue;for(const d of DURS){const r=await fetch(musicUrl(m,d),{method:'HEAD'});if(!r.ok)out.push(m+'-'+d);}}
+              const a=await loadMusic('nowruz',6),b=await loadMusic('nowruz',7);let e=0;for(let i=0;i<a.L.length;i+=7)e+=a.L[i]*a.L[i];
+              return [out,!!a.file,a.L.length,Math.sqrt(e/(a.L.length/7)),!b.file,b.L.length];}""")
+            check(r[0] == [] and r[1] and r[2] == 6 * 44100 and r[3] > .03 and r[4] and r[5] == 7 * 44100, f"music files for every mood and length; decoded, and made here when missing {r}")
             # the music stops: a second tap on its chip, «انصراف», and the viewer closing
             chip = "()=>[...document.querySelectorAll('#vMus .chip')].find(b=>b.textContent==='شاد').click()"
             await pg.evaluate(chip); await pg.wait_for_timeout(300)
