@@ -40,6 +40,10 @@ async def main(site):
               const s=qrSpot(i,getData(),fmt,S.edit[i]);out.push(s.sc);}return out;}""")
             check(all(x < 6 for x in r), f"QR placed without covering words ({sum(x >= 6 for x in r)} of {len(r)} do)")
             check(await pg.evaluate("()=>captureLayers(7,getData(),'story',S.edit[7]).layers.some(l=>l.id==='qr')"), "QR card moves in the video")
+            # the AAC config the MP4 needs, from what Safari gives (an ES descriptor, WebKit bug 302253) and from a plain one
+            r = await pg.evaluate("""()=>{const fb=new Uint8Array([9,9]),sa=[3,128,128,128,34,0,0,0,4,128,128,128,20,64,20,0,24,0,0,0,0,0,0,0,0,0,5,128,128,128,2,17,136,6,128,128,128,1,2];
+              return [[...aacConfig(new Uint8Array(sa),fb)],[...aacConfig(new Uint8Array([0,0,0,0,...sa]).buffer,fb)],[...aacConfig(new Uint8Array([18,16]),fb)],[...aacConfig(undefined,fb)],[...aacConfig(new Uint8Array([1,2,3]),fb)]];}""")
+            check(r == [[17, 136], [17, 136], [18, 16], [9, 9], [9, 9]], f"sound config for the MP4 is read right from every browser {r}")
             # the video panel → a 6-second video
             await pg.evaluate("()=>{window.__got=null;deliverFiles=async fs=>{window.__got=[fs[0].name,fs[0].size,fs[0].type];};openViewer(0);}")
             await pg.wait_for_timeout(800); await pg.click("#vVideo"); await pg.wait_for_selector("#vidSheet.show")
