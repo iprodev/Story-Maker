@@ -4,7 +4,9 @@
 const MOODS=[['auto','مناسب طرح'],['calm','آرام'],['luxe','لوکس'],['happy','شاد'],['energy','پرانرژی'],['persian','شرقی'],['none','بدون موسیقی']];
 // the mood that suits each design, for «مناسب طرح»
 const MOOD_OF={luxe:'luxe',aurora:'calm',editorial:'luxe',pop:'happy',bento:'happy',neon:'energy',persian:'persian',sale:'energy',halo:'calm',polaroid:'calm',
-  swiss:'luxe',holo:'happy',spot:'luxe',card:'happy',diag:'energy',organic:'calm',tech:'energy',paper:'calm',classic:'luxe',ticker:'energy'};
+  swiss:'luxe',holo:'happy',spot:'luxe',card:'happy',diag:'energy',organic:'calm',tech:'energy',paper:'calm',classic:'luxe',ticker:'energy',
+  yalda:'persian',nowruz:'persian',ramadan:'persian',gift:'happy',blackfriday:'energy',menu:'calm',beauty:'calm',fashion:'luxe',gadget:'energy',jewel:'luxe',
+  retro:'happy',brutal:'energy',podium:'calm',hand:'happy',riso:'happy',typo:'energy',chrome:'energy',cinema:'luxe',today:'energy',coupon:'happy'};
 
 function makeMusic(mood,dur,sr=44100){
   const N=Math.ceil(dur*sr),L=new Float32Array(N),R=new Float32Array(N),WL=new Float32Array(N),WR=new Float32Array(N);  // dry and reverb send

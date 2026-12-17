@@ -9,7 +9,7 @@
 
 | پوشه | چیست |
 |---|---|
-| `src/` | کد برنامه: طرح‌ها (`styles1.js`، `styles2.js`)، ویدیو (`anim.js`، `video.js`، `music.js`)، حذف پس‌زمینه (`proc.js`، `ai-worker.js`)، کد QR (`qr.js`)، رابط (`ui.js`، `index.tpl.html`، `app.css`) و بخش‌های مخصوص نسخهٔ وب (`pwa.js`، `pwa.css`) |
+| `src/` | کد برنامه: طرح‌ها (`styles1.js`، `styles2.js`، `styles3.js`)، ویدیو (`anim.js`، `video.js`، `music.js`)، حذف پس‌زمینه (`proc.js`، `ai-worker.js`)، کد QR (`qr.js`)، رابط (`ui.js`، `index.tpl.html`، `app.css`) و بخش‌های مخصوص نسخهٔ وب (`pwa.js`، `pwa.css`) |
 | `static/` | فایل‌هایی که همان‌طور منتشر می‌شوند: فونت‌ها، آیکن‌ها، تصویرهای راهنما و صفحهٔ شروع آیفون، مدل‌های حذف پس‌زمینه، صفحهٔ معرفی (`static/intro/`) |
 | `vendor/` | SDK سرویس اعلان NotifyCenter |
 | `tests/` | آزمایش‌ها و عکس‌های نمونه |

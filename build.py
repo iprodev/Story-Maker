@@ -17,7 +17,7 @@ LA = "U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2
 
 vendor = (SRC / "vendor/mp4-muxer.min.js").read_text(encoding="utf-8").strip() + "\n" + (ROOT / "node_modules/qrcode-generator/dist/qrcode.js").read_text(encoding="utf-8").strip()
 js = "'use strict';\n" + "\n".join((SRC / f).read_text(encoding="utf-8").replace("'use strict';", "", 1)
-                                   for f in ["core.js", "proc.js", "styles1.js", "styles2.js", "video.js", "music.js", "anim.js", "qr.js", "ui.js"])
+                                   for f in ["core.js", "proc.js", "styles1.js", "styles2.js", "styles3.js", "video.js", "music.js", "anim.js", "qr.js", "ui.js"])
 assert "/*@JS@*/" not in js
 css = (SRC / "app.css").read_text(encoding="utf-8")
 tpl = (SRC / "index.tpl.html").read_text(encoding="utf-8")
@@ -48,7 +48,7 @@ sub = [("Vazirmatn", 300, "Vazirmatn-Light.woff2", None), ("Vazirmatn", 400, "Va
        ("Lalezar", 400, "Lalezar-ar.woff2", SAR), ("Lalezar", 400, "Lalezar-la.woff2", SLA), ("Markazi Text", 600, "Markazi-600.woff2", SAR)]
 scss = "\n".join(face(f, w, f"url(/fonts/{fn})", r) for f, w, fn, r in sub)
 
-NC_URL="https://nc.dignitydash.com"; APP_VER="1.7.3"
+NC_URL="https://nc.dignitydash.com"; APP_VER="1.8.0"
 SPLASH = [(320,568,2),(375,667,2),(414,736,3),(375,812,3),(414,896,2),(414,896,3),(390,844,3),(428,926,3),(393,852,3),(430,932,3),(402,874,3),(420,912,3),(440,956,3)]
 splash_links = "\n".join(f'<link rel="apple-touch-startup-image" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: portrait)" href="/splash/{w}x{h}@{d}.png">'
                          for w, h, d in SPLASH if (SITE / "splash" / f"{w}x{h}@{d}.png").exists())

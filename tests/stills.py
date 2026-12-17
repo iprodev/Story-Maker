@@ -83,8 +83,9 @@ async def main():
             ok &= not bad and not e1
             if base:
                 new, e2 = await stills(p, srv[0][1]); old, e3 = await stills(p, srv[1][1])
-                changed = [k for k in new if new.get(k) != old.get(k)]
-                print(f"stills: {len(new)} compared, {len(changed)} changed")
+                # a design the base does not have yet is new, not changed
+                changed = [k for k in new if k in old and new[k] != old[k]]; added = sum(k not in old for k in new)
+                print(f"stills: {len(new) - added} compared, {len(changed)} changed" + (f", {added} new" if added else ""))
                 for k in changed[:30]: print("   changed", k)
                 if changed and os.environ.get("ALLOW_DESIGN_CHANGE") == "1": print("   (allowed: ALLOW_DESIGN_CHANGE=1)")
                 else: ok &= not changed

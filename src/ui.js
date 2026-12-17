@@ -20,8 +20,28 @@ const STYLES=[
   {id:'paper',name:'کاغذی',cats:['خلاقانه'],draw:drawPaper,n:{h:20,s:.6,l:.55}},
   {id:'classic',name:'کلاسیک',cats:['مینیمال'],draw:drawClassic,n:{h:220,s:.4,l:.4}},
   {id:'ticker',name:'نوارها',cats:['پرانرژی','حراج'],draw:drawTicker,n:{h:340,s:.8,l:.55}},
+  {id:'yalda',name:'شب یلدا',cats:['مناسبتی','لوکس'],draw:drawYalda,n:{h:350,s:.7,l:.4}},
+  {id:'nowruz',name:'نوروز',cats:['مناسبتی','خلاقانه'],draw:drawNowruz,n:{h:120,s:.45,l:.45}},
+  {id:'ramadan',name:'رمضان',cats:['مناسبتی','لوکس'],draw:drawRamadan,n:{h:222,s:.55,l:.3}},
+  {id:'gift',name:'هدیه',cats:['مناسبتی','خلاقانه'],draw:drawGift,n:{h:350,s:.7,l:.55}},
+  {id:'blackfriday',name:'بلک فرایدی',cats:['مناسبتی','حراج','پرانرژی'],draw:drawBlackFriday,n:{h:48,s:.95,l:.5}},
+  {id:'menu',name:'منوی کافه',cats:['صنفی','خلاقانه'],draw:drawMenu,n:{h:30,s:.5,l:.45}},
+  {id:'beauty',name:'بیوتی',cats:['صنفی','مینیمال'],draw:drawBeauty,n:{h:350,s:.5,l:.65}},
+  {id:'fashion',name:'جلد مجله',cats:['صنفی','مدرن'],draw:drawFashion,n:{h:10,s:.7,l:.5}},
+  {id:'gadget',name:'دیجیتال',cats:['صنفی','مدرن'],draw:drawGadget,n:{h:200,s:.85,l:.55}},
+  {id:'jewel',name:'جواهر',cats:['صنفی','لوکس'],draw:drawJewel,n:{h:40,s:.6,l:.5}},
+  {id:'retro',name:'رترو',cats:['خلاقانه','پرانرژی'],draw:drawRetro,n:{h:18,s:.75,l:.55}},
+  {id:'brutal',name:'نئوبروتال',cats:['مدرن','پرانرژی'],draw:drawBrutal,n:{h:52,s:.9,l:.6}},
+  {id:'podium',name:'سکو',cats:['مدرن','مینیمال'],draw:drawPodium,n:{h:200,s:.4,l:.6}},
+  {id:'hand',name:'دست‌نویس',cats:['خلاقانه'],draw:drawHand,n:{h:0,s:.75,l:.55}},
+  {id:'riso',name:'چاپ ریزو',cats:['خلاقانه','مدرن'],draw:drawRiso,n:{h:330,s:.9,l:.6}},
+  {id:'typo',name:'تایپوگرافی',cats:['مدرن','پرانرژی'],draw:drawTypo,n:{h:250,s:.8,l:.55}},
+  {id:'chrome',name:'کروم',cats:['خلاقانه','پرانرژی'],draw:drawChrome,n:{h:270,s:.85,l:.6}},
+  {id:'cinema',name:'سینمایی',cats:['لوکس','مدرن'],draw:drawCinema,n:{h:30,s:.7,l:.55}},
+  {id:'today',name:'فقط امروز',cats:['حراج','پرانرژی'],draw:drawToday,n:{h:355,s:.85,l:.5}},
+  {id:'coupon',name:'کوپن',cats:['حراج','مینیمال'],draw:drawCoupon,n:{h:160,s:.6,l:.42}},
 ];
-const N=STYLES.length,CATS=['همه','مینیمال','لوکس','مدرن','پرانرژی','حراج','خلاقانه'];
+const N=STYLES.length,CATS=['همه','مناسبتی','صنفی','مینیمال','لوکس','مدرن','پرانرژی','حراج','خلاقانه'];
 const PRESETS=[{h:38,s:.6,l:.55},{h:224,s:.6,l:.35},{h:160,s:.6,l:.36},{h:338,s:.72,l:.62},{h:265,s:.65,l:.55},{h:12,s:.8,l:.55},{h:190,s:.7,l:.45},{h:220,s:.08,l:.25}];
 const FORMATS={story:{name:'استوری',sub:'۹:۱۶',ow:1080,oh:1920,bottom:1700,ar:'9/16'},post:{name:'پست',sub:'۴:۵',ow:1080,oh:1350,bottom:1600,ar:'4/5'},square:{name:'مربع',sub:'۱:۱',ow:1080,oh:1080,bottom:1420,ar:'1/1'}};
 for(const k in FORMATS){const F=FORMATS[k];if(k==='story'){Object.assign(F,{vx0:0,vy0:0,vx1:1080,vy1:1920});continue;}
@@ -69,7 +89,9 @@ const inCat=i=>S.cat==='همه'||STYLES[i].cats.includes(S.cat);
 let runTok=0,renderT;
 function scheduleRender(ms=550){clearTimeout(renderT);renderT=setTimeout(renderAll,ms);}
 async function renderAll(){if(!S.prod)return;S.ver++;const tok=++runTok;await FONTS;const d=getData();
-  const all=[...Array(N).keys()],order=all.filter(inCat).concat(all.filter(i=>!inCat(i)));
+  // the tiles on screen first, then the rest of the category, then the others
+  const all=[...Array(N).keys()],seen=i=>{const t=tileEl(i);if(!t)return 1;const r=t.getBoundingClientRect();return r.bottom>-200&&r.top<innerHeight+200?0:1;};
+  const order=all.filter(inCat).sort((a,b)=>seen(a)-seen(b)).concat(all.filter(i=>!inCat(i)));
   for(const i of order){if(tok!==runTok)return;await renderThumb(i,d);await frame();}
   if(S.view>=0&&!ED.on)updateViewer();}
 async function renderThumb(i,d){const tile=tileEl(i);if(!tile||!S.prod)return;const ver=S.ver,v=S.variants[i],e=S.ev[i];await frame();

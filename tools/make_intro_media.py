@@ -12,7 +12,7 @@ OUT = ROOT / "static/intro/media"; OUT.mkdir(parents=True, exist_ok=True)
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 PRODUCTS = {
     "coffee": ("coffee.png", {'title': 'قهوه دمی کلمبیا', 'tagline': 'برشته‌کاری تازه، عطر قوی', 'price': '320000', 'oldPrice': '400000', 'brand': 'کافه نو', 'contact': '@yourshop', 'qr': ''},
-               ["luxe", "sale", "neon", "persian", "editorial", "pop", "halo", "polaroid", "spot", "card", "paper", "ticker"]),
+               ["luxe", "sale", "neon", "persian", "editorial", "pop", "halo", "polaroid", "spot", "card", "paper", "ticker", "yalda", "menu", "retro", "coupon"]),
     "perfume": ("perfume.jpg", {'title': 'عطر عنبر شب', 'tagline': 'رایحهٔ گرم و ماندگار', 'price': '1450000', 'oldPrice': '1800000', 'brand': 'عطرکده', 'contact': '@yourshop', 'qr': ''},
                 ["luxe", "aurora", "swiss", "classic", "organic", "holo"]),
     "jar": ("jar.jpg", {'title': 'کرم مرطوب‌کننده', 'tagline': 'آبرسانی عمیق برای پوست خشک', 'price': '380000', 'oldPrice': '450000', 'brand': 'پوست نو', 'contact': '@yourshop', 'qr': ''},

@@ -32,8 +32,8 @@ function qrBox(k,fmt){const F=FORMATS[fmt],m=48,story=fmt==='story',h=QR_W+QR_LH
   return{x:sx==='l'?F.vx0+m:F.vx1-m-QR_W,y:sy==='t'?top:sy==='b'?bot:(top+bot)/2,w:QR_W,h};}
 const QRSPOT={};
 // what a part is, for covering it: words and prices, the product, panels; the background does not count
-const QR_TEXT=new Set(['title','tagline','price','oldprice','currency','cta','contact','tcontact','brand','label','caption','feat','big','bigsub','top','badge','pricebox','underline','arrow','band','band1','band2','fav']);
-const QR_BACK=new Set(['bg','noise','blob','grid','pattern','glow','light','plight','shade','topshade','vignette','dots','beam','lamp','floor','dust','halo','sun']);
+const QR_TEXT=new Set(['title','tagline','price','oldprice','currency','cta','contact','tcontact','brand','label','caption','feat','big','bigsub','top','badge','pricebox','underline','arrow','band','band1','band2','fav','note']);
+const QR_BACK=new Set(['bg','noise','blob','grid','pattern','glow','light','plight','shade','topshade','vignette','dots','beam','lamp','floor','dust','halo','sun','seeds','stars','confetti','petals','silk','aura','rays','ruled','halftone','marks','type','doodle','deco']);
 function qrClass(id){return QR_TEXT.has(id)?3:QR_BACK.has(id)?0:(id==='product'||id==='pic'||id==='photo')?2:1;}
 function drawQR(ctx,spot,text){E(ctx,'qr',q=>drawQRCard(q,spot.x,spot.y,text,spot.w),{anc:[spot.x+spot.w/2,spot.y+spot.w/2]});}
 function qrSpot(i,d,fmt,E){
