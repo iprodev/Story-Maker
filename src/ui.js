@@ -142,7 +142,12 @@ let VP=null,preview=null;const PA=new Audio();PA.preload='auto';
 function wavBlob(m){const n=m.L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,m.sr,true);v.setUint32(28,m.sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
   for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,Math.max(-1,Math.min(1,m.L[i]))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,m.R[i]))*32767,true);}return new Blob([b],{type:'audio/wav'});}
-function stopPreview(){if(preview){PA.pause();URL.revokeObjectURL(preview.url);preview=null;}document.querySelectorAll('#vMus .chip').forEach(c=>c.classList.remove('play'));}
+function stopPreview(){try{PA.pause();if(PA.getAttribute('src')){PA.removeAttribute('src');PA.load();}}catch(e){}if(preview){URL.revokeObjectURL(preview.url);preview=null;}document.querySelectorAll('#vMus .chip').forEach(c=>c.classList.remove('play'));}
+// however a sheet is closed (a button, the viewer closing, the app going to the background), what it plays stops
+function stopSheetMedia(){$('#shMedia').querySelectorAll('video').forEach(v=>{try{v.pause();}catch(e){}});}
+{const mo=new MutationObserver(()=>{if(!$('#vidSheet').classList.contains('show'))stopPreview();if(!$('#sheet').classList.contains('show'))stopSheetMedia();});
+  for(const s of['#vidSheet','#sheet'])mo.observe($(s),{attributes:true,attributeFilter:['class']});}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPreview();stopSheetMedia();}});
 // a plain audio element: on iPhone it plays even in silent mode, which the Web Audio engine does not
 function playPreview(mood,chip){stopPreview();if(mood==='none')return;
   try{if(navigator.audioSession)try{navigator.audioSession.type='playback';}catch(e){}
@@ -151,7 +156,7 @@ function playPreview(mood,chip){stopPreview();if(mood==='none')return;
 function openVid(i){VP=vidPref();const moodOf=m=>m==='auto'?(MOOD_OF[STYLES[i].id]||'calm'):m;
   const draw=()=>{const d=$('#vDur');d.innerHTML='';DURS.forEach(x=>{const b=document.createElement('button');b.textContent=toFa(x)+' ثانیه';b.className=x===VP.dur?'on':'';b.onclick=()=>{VP.dur=x;draw();};d.appendChild(b);});
     const c=$('#vMus');c.innerHTML='';MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip'+(k===VP.mood?' on':'');b.textContent=k==='auto'?`${l} (${MOODS.find(m=>m[0]===moodOf('auto'))[1]})`:l;
-      b.onclick=()=>{const was=VP.mood===k&&preview;VP.mood=k;draw();if(!was)playPreview(moodOf(k),$('#vMus').children[MOODS.findIndex(m=>m[0]===k)]);};c.appendChild(b);});};
+      b.onclick=()=>{const was=VP.mood===k&&preview;VP.mood=k;draw();if(was)stopPreview();else playPreview(moodOf(k),$('#vMus').children[MOODS.findIndex(m=>m[0]===k)]);};c.appendChild(b);});};   // a second tap on the playing chip stops it
   draw();$('#vidSheet').classList.add('show');
   $('#vNo').onclick=()=>{stopPreview();$('#vidSheet').classList.remove('show');};
   $('#vGo').onclick=()=>{stopPreview();$('#vidSheet').classList.remove('show');
@@ -184,7 +189,7 @@ async function updateViewer(){const i=S.view;if(i<0)return;const L=visList();$('
   const img=$('#vImg');if(fullOk(i)){img.src=S.full[i].url;spin(false);}else{if(S.thumbs[i])img.src=S.thumbs[i];spin(true);const f=await ensureFull(i);if(S.view===i&&fullOk(i)){img.src=f.url;spin(false);}}
   const k=L.indexOf(i);[L[(k+1)%L.length],L[(k-1+L.length)%L.length]].forEach(j=>setTimeout(()=>{if(S.view>=0&&!ED.on)ensureFull(j);},300));}
 function openViewer(i){S.view=i;$('#vImg').style.transform='';updateViewer();requestAnimationFrame(placeSafe);$('#viewer').classList.add('show');try{history.pushState({viewer:1},'');}catch(e){}hook('viewer');}
-function hideViewer(){if(ED.on)closeEditor(false);S.view=-1;$('#viewer').classList.remove('show');}
+function hideViewer(){if(ED.on)closeEditor(false);S.view=-1;$('#viewer').classList.remove('show');$('#vidSheet').classList.remove('show');}
 $('#vClose').onclick=()=>{if(ED.on){closeEditor(false);return;}if(history.state&&history.state.viewer)history.back();else hideViewer();};
 window.addEventListener('popstate',()=>{if(S.view>=0)hideViewer();});
 function stepView(dir){const L=visList(),k=L.indexOf(S.view);S.view=L[(k+dir+L.length)%L.length];updateViewer();}
