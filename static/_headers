@@ -23,5 +23,5 @@
   Cache-Control: public, max-age=604800
 /intro/media/*
   Cache-Control: public, max-age=604800
-/intro/*
+/intro/
   Cache-Control: no-cache
