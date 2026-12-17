@@ -135,7 +135,7 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:26px 0 calc(2
       <div class="acts"><a class="btn main" href="/">شروع کنید</a><a class="btn alt" href="#samples">نمونه‌ها را ببینید</a></div>
       <div class="facts"><span>رایگان</span><span>بدون ثبت‌نام</span><span>روی خود گوشی، بدون فرستادن عکس</span></div>
     </div>
-    <div class="phone"><video src="media/v-sale.mp4" poster="media/coffee-sale.jpg" muted loop playsinline preload="metadata" aria-label="ویدیویی که استوری‌ساز از یک طرح حراج ساخته است"></video></div>
+    <div class="phone"><video data-src="media/v-sale.mp4" poster="media/coffee-sale.jpg" muted loop playsinline preload="none" aria-label="ویدیویی که استوری‌ساز از یک طرح حراج ساخته است"></video></div>
   </section>
 </div>
 
@@ -238,11 +238,13 @@ footer{color:var(--muted);font-size:14px;text-align:center;padding:26px 0 calc(2
 <footer>استوری‌ساز، © ۲۰۲۶ Hemin Chawroka Yekshava</footer>
 
 <script>
-// videos play only while on screen (and not at all for people who prefer less motion)
-(function(){var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,vs=document.querySelectorAll('video');
-  if(still){vs.forEach(function(v){v.controls=true;if(v.dataset.src){v.src=v.dataset.src;}});return;}
-  if(!('IntersectionObserver' in window)){vs.forEach(function(v){if(v.dataset.src)v.src=v.dataset.src;v.play&&v.play().catch(function(){});});return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(v.dataset.src&&!v.src){v.src=v.dataset.src;}v.play().catch(function(){});}else v.pause();});},{threshold:.35});
+// videos play only while on screen (and not by themselves for people who prefer less motion).
+// Each short clip is fetched whole and played from memory: Safari plays nothing from a server that ignores partial requests.
+(function(){var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,vs=document.querySelectorAll('video[data-src]');
+  function load(v){if(v._p)return v._p;v._p=fetch(v.dataset.src).then(function(r){return r.blob();}).then(function(b){v.src=URL.createObjectURL(b);}).catch(function(){v.src=v.dataset.src;});return v._p;}
+  if(still){vs.forEach(function(v){v.controls=true;load(v);});return;}
+  if(!('IntersectionObserver' in window)){vs.forEach(function(v){load(v).then(function(){v.play().catch(function(){});});});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting)load(v).then(function(){if(v._on)v.play().catch(function(){});});v._on=e.isIntersecting;if(!e.isIntersecting)v.pause();});},{threshold:.35});
   vs.forEach(function(v){io.observe(v);});})();
 </script>
 </body>
