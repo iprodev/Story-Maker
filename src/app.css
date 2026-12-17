@@ -213,3 +213,7 @@ html.ios-app{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
 .cell label small{font-weight:400;color:var(--muted);font-size:11px;margin-right:4px}
 
 a.mini{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+
+/* the finished video in the result sheet */
+.shmedia:empty{display:none}.shmedia{margin:-4px 0 14px;display:flex;justify-content:center}
+.shmedia video{max-width:100%;max-height:44vh;border-radius:14px;background:#000}

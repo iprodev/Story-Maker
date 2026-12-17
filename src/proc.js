@@ -85,12 +85,48 @@ function proRun(inp,onp,onrun){return new Promise((res,rej)=>{let w;
     else if(m.type==='done')end(res)(m.out);else if(m.type==='error')end(rej)(new Error(m.message));};
   w.onerror=e=>{e.preventDefault&&e.preventDefault();end(rej)(new Error(e.message||'worker'));};
   w.postMessage({base:new URL(AI_BASE,location.href).href,parts:AI_PRO.parts,size:AI_PRO.size,input:inp},[inp.buffer]);});}
+/* The precise model draws fine edges and finds holes (the space inside a headband), but on a product the same colour as
+   its background it can leave parts half see-through. The fast model sees the whole object as one piece. So: where the
+   fast one sees the object and the precise one shows a weak but steady signal, it is object; where the precise one is
+   sure it is background, it stays background. */
+function boxBlur(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length),d=2*r+1;
+  for(let y=0;y<h;y++){const R=y*w;let s=0;for(let x=-r;x<=r;x++)s+=a[R+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){t[R+x]=s/d;s+=a[R+Math.min(w-1,x+r+1)]-a[R+Math.max(0,x-r)];}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){o[y*w+x]=s/d;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x];}}return o;}
+function minFilter(a,w,h,r){const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=1;for(let k=Math.max(0,x-r);k<=Math.min(w-1,x+r);k++)if(a[y*w+k]<m)m=a[y*w+k];t[y*w+x]=m;}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=1;for(let k=Math.max(0,y-r);k<=Math.min(h-1,y+r);k++)if(t[k*w+x]<m)m=t[k*w+x];o[y*w+x]=m;}return o;}
+function maxFilter(a,w,h,r){const b=new Float32Array(a.length);for(let i=0;i<a.length;i++)b[i]=1-a[i];const m=minFilter(b,w,h,r);for(let i=0;i<a.length;i++)m[i]=1-m[i];return m;}
+async function proFuse(src,pn,Z){
+  const F=320,sess=await loadAI(),out=await sess.run({[sess.inputNames[0]]:new ort.Tensor('float32',aiInput(src,F,'ai'),[1,3,F,F])}),f=out[sess.outputNames[0]].data;
+  let lo=Infinity,hi=-Infinity;for(let i=0;i<F*F;i++){if(f[i]<lo)lo=f[i];if(f[i]>hi)hi=f[i];}const rg=hi-lo||1;
+  const s=mk(F,F),sc=g2d(s,true),sd=sc.createImageData(F,F);for(let i=0;i<F*F;i++){const v=(f[i]-lo)/rg*255;sd.data[i*4]=sd.data[i*4+1]=sd.data[i*4+2]=v;sd.data[i*4+3]=255;}sc.putImageData(sd,0,0);
+  const b=mk(Z,Z),bc=g2d(b,true);bc.imageSmoothingEnabled=true;bc.imageSmoothingQuality='high';bc.drawImage(s,0,0,Z,Z);
+  const bd=bc.getImageData(0,0,Z,Z).data,n=Z*Z,fast=new Float32Array(n);for(let i=0;i<n;i++)fast[i]=bd[i*4]/255;
+  const k=Z/1024,fe=minFilter(fast,Z,Z,Math.max(1,Math.round(3*k)));   // the fast mask, pulled in at its soft edge
+  // how much of each neighbourhood shows a clear signal: high all over a part of the object, low over a patch of background
+  const on=new Float32Array(n);for(let i=0;i<n;i++)on[i]=pn[i]>.16?1:0;const dens=boxBlur(on,Z,Z,Math.round(16*k));
+  const ss=(a,b,x)=>{const t=x<=a?0:x>=b?1:(x-a)/(b-a);return t*t*(3-2*t);};let fill=new Float32Array(n);
+  for(let i=0;i<n;i++)fill[i]=ss(.5,.8,fe[i])*ss(.55,.8,dens[i])*ss(.02,.06,pn[i]);
+  fill=maxFilter(minFilter(fill,Z,Z,Math.round(16*k)),Z,Z,Math.round(16*k));   // only broad areas are filled in, not thin necks of background
+  {const lab=new Int32Array(n),q=new Int32Array(n),keep=[0];let nl=0;   // and only areas joined to parts the precise model is sure of
+    for(let i=0;i<n;i++){if(fill[i]<.5||lab[i])continue;nl++;let qh=0,qt=0,sure=false;q[qt++]=i;lab[i]=nl;
+      while(qh<qt){const j=q[qh++],x=j%Z;if(pn[j]>.6)sure=true;for(const m of[x>0?j-1:-1,x<Z-1?j+1:-1,j>=Z?j-Z:-1,j<n-Z?j+Z:-1])if(m>=0&&fill[m]>=.5&&!lab[m]){lab[m]=nl;q[qt++]=m;}}
+      keep.push(sure);}
+    for(let i=0;i<n;i++)if(lab[i]&&!keep[lab[i]])fill[i]=0;}
+  let r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=Math.max(pn[i],fill[i]);
+  const cl=minFilter(maxFilter(r,Z,Z,Math.round(10*k)),Z,Z,Math.round(10*k));       // narrow seams inside the object closed
+  for(let i=0;i<n;i++)if(fast[i]>.4)r[i]=Math.max(r[i],cl[i]);
+  return r;}
 async function aiMask(src,onp,kind,onrun){
   const Z=kind==='pro'?AI_PRO.size:320,n=Z*Z,inp=aiInput(src,Z,kind);let o;
   if(kind==='pro')o=await proRun(inp,onp,onrun);
   else{const sess=await loadAI(onp);onrun&&onrun();const out=await sess.run({[sess.inputNames[0]]:new ort.Tensor('float32',inp,[1,3,Z,Z])});o=out[sess.outputNames[0]].data;}
   let lo=Infinity,hi=-Infinity;for(let i=0;i<n;i++){if(o[i]<lo)lo=o[i];if(o[i]>hi)hi=o[i];}const rg=hi-lo||1;
-  const m=mk(Z,Z),mc=g2d(m,true),md=mc.createImageData(Z,Z);for(let i=0;i<n;i++){const v=(o[i]-lo)/rg*255;md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=v;md.data[i*4+3]=255;}mc.putImageData(md,0,0);
+  let pn=new Float32Array(n);for(let i=0;i<n;i++)pn[i]=(o[i]-lo)/rg;
+  if(kind==='pro')try{pn=await proFuse(src,pn,Z);}catch(e){console.error(e);}
+  const m=mk(Z,Z),mc=g2d(m,true),md=mc.createImageData(Z,Z);for(let i=0;i<n;i++){const v=pn[i]*255;md.data[i*4]=md.data[i*4+1]=md.data[i*4+2]=v;md.data[i*4+3]=255;}mc.putImageData(md,0,0);
   const w=src.width,h=src.height,up=mk(w,h),uc=g2d(up,true);uc.imageSmoothingEnabled=true;uc.imageSmoothingQuality='high';uc.drawImage(m,0,0,w,h);
   const ud=uc.getImageData(0,0,w,h).data,sd=g2d(src,true).getImageData(0,0,w,h).data,N=w*h,P=new Float32Array(N),I=new Float32Array(N);
   for(let i=0;i<N;i++){P[i]=ud[i*4]/255;I[i]=(.299*sd[i*4]+.587*sd[i*4+1]+.114*sd[i*4+2])/255;}

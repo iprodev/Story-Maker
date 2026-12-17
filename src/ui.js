@@ -113,7 +113,7 @@ async function deliverFiles(files){
   if(isTouch()&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});hook('delivered');return;}catch(e){if(e&&e.name==='AbortError')return;}}
   for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6000);await sleep(350);}
   toast(files.length>1?`${toFa(files.length)} فایل ذخیره شد`:'فایل ذخیره شد');hook('delivered');}
-function sheet(t,p,go,goLabel){$('#shT').textContent=t;$('#shP').textContent=p;$('#shGo').textContent=goLabel||'ذخیره در گالری';$('#sheet').classList.add('show');$('#shGo').onclick=()=>{$('#sheet').classList.remove('show');go();};}
+function sheet(t,p,go,goLabel){const md=$('#shMedia');md.querySelectorAll('video').forEach(v=>{v.pause();if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src);});md.innerHTML='';$('#shT').textContent=t;$('#shP').textContent=p;$('#shGo').textContent=goLabel||'ذخیره در گالری';$('#sheet').classList.add('show');$('#shGo').onclick=()=>{$('#sheet').classList.remove('show');go();};}
 $('#shNo').onclick=()=>$('#sheet').classList.remove('show');
 // a yes/no sheet: resolves true for the button, false for «بعداً»
 function ask(t,p,label){return new Promise(res=>{sheet(t,p,()=>res(true),label);$('#shNo').onclick=()=>{$('#sheet').classList.remove('show');$('#shNo').onclick=()=>$('#sheet').classList.remove('show');res(false);};});}
@@ -137,27 +137,35 @@ async function seriesFlow(i){hook('series',{style:STYLES[i].id,format:S.fmt});co
 /* ---------- video: length and music chosen first ---------- */
 const DURS=[6,8,12,15];
 const vidPref=()=>{try{const o=JSON.parse(localStorage.getItem('storymaker.vid')||'{}');return{dur:DURS.includes(o.dur)?o.dur:8,mood:MOODS.some(m=>m[0]===o.mood)?o.mood:'auto'};}catch(e){return{dur:8,mood:'auto'};}};
-let VP=null,preview=null;
-function stopPreview(){if(preview){try{preview.src.stop();}catch(e){}try{preview.ac.close();}catch(e){}preview=null;}document.querySelectorAll('#vMus .chip').forEach(c=>c.classList.remove('play'));}
+let VP=null,preview=null;const PA=new Audio();PA.preload='auto';
+// the music as a WAV file, for listening before a video is made
+function wavBlob(m){const n=m.L.length,b=new ArrayBuffer(44+n*4),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,m.sr,true);v.setUint32(28,m.sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*4,true);
+  for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,Math.max(-1,Math.min(1,m.L[i]))*32767,true);v.setInt16(o+2,Math.max(-1,Math.min(1,m.R[i]))*32767,true);}return new Blob([b],{type:'audio/wav'});}
+function stopPreview(){if(preview){PA.pause();URL.revokeObjectURL(preview.url);preview=null;}document.querySelectorAll('#vMus .chip').forEach(c=>c.classList.remove('play'));}
+// a plain audio element: on iPhone it plays even in silent mode, which the Web Audio engine does not
 function playPreview(mood,chip){stopPreview();if(mood==='none')return;
-  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC(),m=makeMusic(mood,6,ac.sampleRate),b=ac.createBuffer(2,m.L.length,m.sr);
-    b.copyToChannel(m.L,0);b.copyToChannel(m.R,1);const src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start();preview={ac,src};chip.classList.add('play');
-    src.onended=()=>{if(preview&&preview.src===src)stopPreview();};}catch(e){console.error(e);}}
+  try{if(navigator.audioSession)try{navigator.audioSession.type='playback';}catch(e){}
+    const url=URL.createObjectURL(wavBlob(makeMusic(mood,6))),me={url};preview=me;PA.src=url;chip.classList.add('play');
+    PA.onended=()=>{if(preview===me)stopPreview();};const pr=PA.play();if(pr&&pr.catch)pr.catch(e=>{console.error(e);if(preview===me)stopPreview();toast('پخش موسیقی ممکن نشد');});}catch(e){console.error(e);}}
 function openVid(i){VP=vidPref();const moodOf=m=>m==='auto'?(MOOD_OF[STYLES[i].id]||'calm'):m;
   const draw=()=>{const d=$('#vDur');d.innerHTML='';DURS.forEach(x=>{const b=document.createElement('button');b.textContent=toFa(x)+' ثانیه';b.className=x===VP.dur?'on':'';b.onclick=()=>{VP.dur=x;draw();};d.appendChild(b);});
     const c=$('#vMus');c.innerHTML='';MOODS.forEach(([k,l])=>{const b=document.createElement('button');b.className='chip'+(k===VP.mood?' on':'');b.textContent=k==='auto'?`${l} (${MOODS.find(m=>m[0]===moodOf('auto'))[1]})`:l;
       b.onclick=()=>{const was=VP.mood===k&&preview;VP.mood=k;draw();if(!was)playPreview(moodOf(k),$('#vMus').children[MOODS.findIndex(m=>m[0]===k)]);};c.appendChild(b);});};
   draw();$('#vidSheet').classList.add('show');
   $('#vNo').onclick=()=>{stopPreview();$('#vidSheet').classList.remove('show');};
-  $('#vGo').onclick=()=>{stopPreview();$('#vidSheet').classList.remove('show');try{localStorage.setItem('storymaker.vid',JSON.stringify(VP));}catch(e){}videoFlow(i,{dur:VP.dur,mood:moodOf(VP.mood)});};}
+  $('#vGo').onclick=()=>{stopPreview();$('#vidSheet').classList.remove('show');
+    // an audio engine started during this tap, for browsers that record the video in real time (iPhone allows sound only from a tap)
+    if(VP.mood!=='none')try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!window.SM_AC)window.SM_AC=new AC({sampleRate:44100});window.SM_AC&&window.SM_AC.resume();}catch(e){}try{localStorage.setItem('storymaker.vid',JSON.stringify(VP));}catch(e){}videoFlow(i,{dur:VP.dur,mood:moodOf(VP.mood)});};}
 async function videoFlow(i,o={}){const F=FORMATS[S.fmt],dur=o.dur||motionOf(i).dur,fps=30,mood=o.mood||'none';try{busy(true,'ساخت ویدیو…');await FONTS;await frame();
     const draw=animFrames(captureLayers(i,getData(),S.fmt,S.edit[i]),i,F,dur);   // every element of the design moves on its own
     const music=mood!=='none'?makeMusic(mood,dur):null;
     const blob=await encodeVideo(draw,F,dur,fps,p=>busy(true,`ساخت ویدیو ${toFa(Math.round(p*100))}٪`),music);busy(false);
     const ext=blob.type.includes('mp4')?'mp4':'webm',file=new File([blob],fname(i,ext,'-video'),{type:blob.type});
-    hook('video',{style:STYLES[i].id,format:S.fmt,type:ext,dur,mood:music?(blob.withMusic?mood:'unsupported'):'none'});
+    hook('video',{style:STYLES[i].id,format:S.fmt,type:ext,dur,mood:music?(blob.withMusic?mood:'unsupported'):'none',audio:blob.audioWhy||''});
     const mus=!music?'':blob.withMusic?'، با موسیقی':'. این مرورگر نمی‌تواند موسیقی را به ویدیو اضافه کند؛ ویدیو بی‌صدا ساخته شد.';
-    sheet('ویدیو آماده است',`${toFa(dur)} ثانیه، ${F.name} ${F.sub}${blob.withMusic?mus:''} — ${toFa((blob.size/1048576).toFixed(1))} مگابایت${music&&!blob.withMusic?mus:''}`,()=>deliverFiles([file]),'ذخیرهٔ ویدیو');}
+    sheet('ویدیو آماده است',`${toFa(dur)} ثانیه، ${F.name} ${F.sub}${blob.withMusic?mus:''} — ${toFa((blob.size/1048576).toFixed(1))} مگابایت${music&&!blob.withMusic?mus:''}`,()=>deliverFiles([file]),'ذخیرهٔ ویدیو');
+    const pv=document.createElement('video');pv.src=URL.createObjectURL(blob);pv.controls=true;pv.playsInline=true;pv.setAttribute('playsinline','');pv.preload='metadata';$('#shMedia').appendChild(pv);}
   catch(e){console.error(e);busy(false);toast('ساخت ویدیو روی این دستگاه پشتیبانی نمی‌شود.');}}
 
 /* ---------- Instagram safe-area guide over the design (story format) ---------- */
