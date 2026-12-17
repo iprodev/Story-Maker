@@ -2,7 +2,7 @@ import pathlib, base64, json, urllib.request, ssl, os
 from blake3 import blake3
 # manual fallback when the GitHub deploy is not set up: python3 tools/deploy_upload.py (needs a Pages upload token in .jwt)
 jwt=pathlib.Path('.jwt').read_text().strip(); SITE=pathlib.Path('site')
-CT={'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.wasm':'application/wasm','.onnx':'application/octet-stream','.bin':'application/octet-stream','.mp4':'video/mp4','.txt':'text/plain','.xml':'application/xml','.jpeg':'image/jpeg','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json','.jpg':'image/jpeg'}
+CT={'.html':'text/html','.css':'text/css','.js':'application/javascript','.mjs':'application/javascript','.wasm':'application/wasm','.onnx':'application/octet-stream','.bin':'application/octet-stream','.mp4':'video/mp4','.txt':'text/plain','.xml':'application/xml','.jpeg':'image/jpeg','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json','.json':'application/json','.jpg':'image/jpeg','.mp3':'audio/mpeg'}
 API='https://api.cloudflare.com/client/v4'; ca=os.path.expanduser('~/.ccr/ca-bundle.crt'); ctx=ssl.create_default_context(cafile=ca) if os.path.exists(ca) else None
 def call(path,body):
     req=urllib.request.Request(API+path,data=json.dumps(body).encode(),method='POST',headers={'Authorization':'Bearer '+jwt,'Content-Type':'application/json'})
